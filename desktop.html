@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DZFE — Déménagement Zone France Europe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0a2259;
+      --navy-dark: #071942;
+      --red: #c8102e;
+      --gold: #c9a227;
+      --cream: #f8f5ef;
+    }
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      color: #1e293b;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .bg-navy { background-color: var(--navy); }
+    .bg-navy-dark { background-color: var(--navy-dark); }
+    .text-navy { color: var(--navy); }
+    .border-navy { border-color: var(--navy); }
+    .bg-red-dz { background-color: var(--red); }
+    .text-red-dz { color: var(--red); }
+    .bg-gold { background-color: var(--gold); }
+    .text-gold { color: var(--gold); }
+    .border-gold { border-color: var(--gold); }
+    .bg-cream { background-color: var(--cream); }
+
+    /* 3D Flip Cards */
+    .flip-card { perspective: 1200px; cursor: pointer; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card:hover .flip-inner,
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    /* Custom Switch */
+    .switch-track {
+      width: 44px; height: 24px; border-radius: 999px;
+      background: #cbd5e1; position: relative; transition: 0.2s; cursor: pointer;
+    }
+    .switch-track.active { background: var(--navy); }
+    .switch-thumb {
+      width: 18px; height: 18px; border-radius: 999px; background: #fff;
+      position: absolute; top: 3px; left: 3px; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    .switch-track.active .switch-thumb { left: 23px; }
+
+    /* Wave separator */
+    .wave-top {
+      display: block;
+      width: 100%;
+      height: 54px;
+    }
+
+    /* Autocomplete dropdown */
+    .autocomplete-list {
+      position: absolute; left: 0; right: 0; top: 100%; z-index: 40;
+      background: #fff; border: 1px solid #cbd5e1; border-top: none;
+      border-radius: 0 0 0.75rem 0.75rem; max-height: 190px; overflow-y: auto;
+      box-shadow: 0 12px 24px rgba(10,34,89,0.14);
+    }
+    .autocomplete-item { padding: 0.55rem 0.9rem; font-size: 0.875rem; cursor: pointer; }
+    .autocomplete-item:hover { background: #eff6ff; color: var(--navy); font-weight: 600; }
+
+    /* Legal sticky sidebar active */
+    .legal-nav-btn.active {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Hide scrollbar for clean desktop tabs */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP UTILITY + STICKY HEADER -->
+  <header class="sticky top-0 z-50 bg-navy text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
+      <!-- Brand + Mail -->
+      <div class="flex items-center gap-4 shrink-0">
+        <button onclick="switchView('accueil')" class="flex items-center gap-3 text-left group">
+          <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center border-2 border-red-dz shadow overflow-hidden shrink-0">
+            <svg viewBox="0 0 100 100" class="w-11 h-11">
+              <circle cx="50" cy="50" r="46" fill="#fff" stroke="#0a2259" stroke-width="4"/>
+              <path d="M12,50 A38,38 0 0,1 88,50 Z" fill="#0a2259" opacity="0.12"/>
+              <path d="M12,50 A38,38 0 0,0 88,50 Z" fill="#c8102e" opacity="0.12"/>
+              <text x="50" y="45" text-anchor="middle" font-size="18" font-weight="900" fill="#0a2259">DZ</text>
+              <text x="50" y="66" text-anchor="middle" font-size="16" font-weight="900" fill="#c8102e">FE</text>
+            </svg>
+          </div>
+          <div>
+            <div class="font-black tracking-wider text-base leading-none">DÉMÉNAGEMENT ZONE FRANCE EUROPE</div>
+            <div class="text-[11px] text-slate-300 mt-1">contact@dzfe.fr</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Desktop Horizontal Nav -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-bold tracking-wide">
+        <button onclick="switchView('accueil')" data-nav="accueil" class="nav-link hover:text-gold transition py-1 border-b-2 border-transparent">ACCUEIL</button>
+        <button onclick="switchView('formules')" data-nav="formules" class="nav-link hover:text-gold transition py-1 border-b-2 border-transparent">FORMULES</button>
+        <button onclick="switchView('devis')" data-nav="devis" class="nav-link hover:text-gold transition py-1 border-b-2 border-transparent">DEVIS</button>
+        <button onclick="switchView('faq')" data-nav="faq" class="nav-link hover:text-gold transition py-1 border-b-2 border-transparent">FAQ</button>
+      </nav>
+
+      <!-- Phone & France Badge -->
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="tel:0783064700" class="bg-white text-navy font-extrabold text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 shadow hover:bg-slate-100 transition">
+          <span>📞</span><span>07 83 06 47 00</span>
+        </a>
+        <div class="bg-white/10 border border-white/20 text-white text-xs font-extrabold px-3 py-2.5 rounded-xl flex items-center gap-1.5">
+          <span class="inline-flex w-5 h-3.5 rounded-xs overflow-hidden border border-white/40">
+            <span class="w-1/3 bg-[#0055A4]"></span>
+            <span class="w-1/3 bg-white"></span>
+            <span class="w-1/3 bg-[#EF4135]"></span>
+          </span>
+          <span>DZFE · France</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       VIEW 1: ACCUEIL
+  ========================================================= -->
+  <main id="view-accueil" class="view-section active">
+    <!-- Hero -->
+    <section class="relative overflow-hidden py-16 px-6 bg-white border-b border-slate-100">
+      <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-navy bg-slate-100 px-4 py-2 rounded-full">
+            <span>Votre déménagement à vos travaux réunis en un seul service.</span>
+          </div>
+
+          <p class="text-slate-600 text-lg font-medium">
+            Déplacer, monter, rénover, la simplicité au service de votre tranquillité.
+          </p>
+
+          <h1 class="text-5xl xl:text-6xl font-black text-navy tracking-tight leading-[1.06]">
+            DÉMÉNAGEMENT ZEN<br />FIABLE ÉCONOMIQUE.
+          </h1>
+
+          <p class="text-red-dz font-bold italic text-2xl">
+            D.Z.F.E, une affaire de prestige.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-3">
+            <button onclick="switchView('formules')" class="px-7 py-3.5 rounded-xl border-2 border-navy text-navy font-extrabold text-sm hover:bg-navy hover:text-white transition">
+              Nos formules
+            </button>
+            <button onclick="switchView('devis')" class="px-7 py-3.5 rounded-xl bg-red-dz text-white font-extrabold text-sm shadow-md hover:opacity-95 transition">
+              Obtenir un devis
+            </button>
+            <button onclick="switchView('faq')" class="px-7 py-3.5 rounded-xl border-2 border-gold text-navy font-extrabold text-sm hover:bg-gold hover:text-white transition">
+              FAQ
+            </button>
+          </div>
+        </div>
+
+        <!-- Giant DZFE Emblem Watermark -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-80 h-80 xl:w-96 xl:h-96 rounded-full border-[14px] border-navy/15 flex items-center justify-center bg-slate-50/70 shadow-inner">
+            <div class="absolute inset-4 rounded-full border-4 border-red-dz/20 flex flex-col items-center justify-between py-6 select-none pointer-events-none">
+              <span class="text-4xl font-black text-navy/20 tracking-widest">D</span>
+              <div class="flex items-center gap-8">
+                <span class="text-4xl font-black text-navy/20">Z</span>
+                <div class="flex w-20 h-12 rounded shadow-sm overflow-hidden opacity-35 border border-slate-300">
+                  <div class="w-1/3 bg-[#0055A4]"></div>
+                  <div class="w-1/3 bg-white"></div>
+                  <div class="w-1/3 bg-[#EF4135]"></div>
+                </div>
+                <span class="text-4xl font-black text-red-dz/25">F</span>
+              </div>
+              <span class="text-4xl font-black text-red-dz/25 tracking-widest">E</span>
+            </div>
+            <div class="relative z-10 flex flex-col gap-3 w-48">
+              <button onclick="switchView('formules')" class="bg-white/95 border-2 border-navy text-navy font-extrabold text-sm py-2.5 rounded-full shadow hover:bg-navy hover:text-white transition">Nos formules</button>
+              <button onclick="switchView('faq')" class="bg-white/95 border-2 border-red-dz text-red-dz font-extrabold text-sm py-2.5 rounded-full shadow hover:bg-red-dz hover:text-white transition">FAQ</button>
+              <button onclick="switchView('devis')" class="bg-navy text-white font-extrabold text-sm py-2.5 rounded-full shadow hover:bg-navy-dark transition">Obtenir un devis</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- À Propos + Sidebar Highlights -->
+    <section class="max-w-7xl mx-auto px-6 py-16">
+      <div class="grid lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-8 space-y-5">
+          <h2 class="text-4xl font-black text-navy leading-tight">
+            D.Z.F.E <span class="text-red-dz">À VOS CÔTÉS, PARTOUT.</span>
+          </h2>
+          <p class="text-slate-600 text-base leading-relaxed">
+            <strong>D.Z.F.E</strong>, c'est avant tout une petite équipe de passionnés basée en Île-de-France.
+            Nous avons lancé cette entreprise avec une idée simple : proposer un service de déménagement sérieux,
+            où l'on respecte vraiment vos meubles et vos délais.
+          </p>
+          <p class="text-slate-600 text-base leading-relaxed">
+            Même si nous sommes une jeune structure, nous ne nous fixons aucune limite de distance.
+            Que vous partiez vivre à l'autre bout de la <strong>France</strong> ou que vous vous installiez ailleurs en <strong>Europe</strong>,
+            nous prenons la route pour vous.
+          </p>
+          <p class="text-slate-700 font-semibold text-base">
+            On sait qu'un déménagement est une étape importante. Notre rôle, c'est juste de faire en sorte que cette journée se passe bien, tout simplement.
+          </p>
+
+          <div class="grid grid-cols-4 gap-4 pt-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center gap-3">
+              <span class="text-red-dz text-xl">📄</span>
+              <span class="font-bold text-navy text-sm">Devis gratuit</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center gap-3">
+              <span class="text-red-dz text-xl">⏱️</span>
+              <span class="font-bold text-navy text-sm">Réponse sous 24h</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center gap-3">
+              <span class="text-red-dz text-xl">📍</span>
+              <span class="font-bold text-navy text-sm">France & Europe</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center gap-3">
+              <span class="text-red-dz text-xl">📅</span>
+              <span class="font-bold text-navy text-sm">Disponible 6j/7</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="lg:col-span-4 bg-cream border border-amber-200/80 rounded-2xl p-6 space-y-5 shadow-sm">
+          <div class="border-b border-amber-200 pb-3">
+            <div class="text-xs font-black tracking-widest text-red-dz uppercase">Réalité</div>
+            <p class="text-sm text-slate-700 mt-1">Un service humain et transparent.</p>
+          </div>
+          <div class="border-b border-amber-200 pb-3">
+            <div class="text-xs font-black tracking-widest text-navy uppercase">Distance</div>
+            <p class="text-sm text-slate-700 mt-1">Toute la France et l'Europe.</p>
+          </div>
+          <div>
+            <div class="text-xs font-black tracking-widest text-gold uppercase">Engagement</div>
+            <p class="text-sm text-slate-700 mt-1">On s'occupe de tout.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Engagement (3 Cards) -->
+    <section class="bg-cream py-16 px-6 border-y border-amber-200/60">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+          <p class="text-xs font-extrabold tracking-widest text-slate-500 uppercase">Pourquoi nous choisir ?</p>
+          <h2 class="text-4xl font-black text-navy mt-1">
+            <span class="text-red-dz">D.Z.F.E</span> ENGAGEMENT
+          </h2>
+          <div class="w-20 h-1 bg-gold mx-auto mt-3 rounded-full"></div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
+            <div class="text-3xl mb-3">👷</div>
+            <h3 class="font-black text-gold uppercase tracking-wide text-lg mb-2">Équipe Experte</h3>
+            <p class="text-sm text-slate-600 mb-5">DZFE met à votre service une équipe de déménageurs expérimentés pour un travail soigné de qualité.</p>
+            <div class="flex flex-wrap gap-2 text-xs font-bold text-navy">
+              <span class="bg-slate-100 px-3 py-1 rounded-full">Formés & certifiés</span>
+              <span class="bg-slate-100 px-3 py-1 rounded-full">Ponctuels</span>
+              <span class="bg-slate-100 px-3 py-1 rounded-full">Soigneux</span>
+              <span class="bg-slate-100 px-3 py-1 rounded-full">France & Europe</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
+            <div class="text-3xl mb-3">🎧</div>
+            <h3 class="font-black text-gold uppercase tracking-wide text-lg mb-2">À Votre Écoute</h3>
+            <p class="text-sm text-slate-600 mb-5">Parce que notre priorité est la satisfaction de nos clients, DZFE vous écoute et vous accompagne.</p>
+            <p class="text-xs text-slate-500">Pour une réponse à la hauteur de vos attentes et vos besoins, DZFE vous suit tout au long de la procédure par notre service commercial, puis par nos déménageurs qui prennent en charge vos biens avec le plus grand soin.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
+            <div class="text-3xl mb-3">🛡️</div>
+            <h3 class="font-black text-gold uppercase tracking-wide text-lg mb-2">Soin & Protection</h3>
+            <p class="text-sm text-slate-600 mb-5">Nos agents emballent soigneusement vos objets et meubles.</p>
+            <p class="text-xs text-slate-500">Si vous le souhaitez, emballez vous-même : nous vous fournissons le matériel et les conseils nécessaires pour que tout se passe dans les meilleures conditions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nos Formules Quick Cards (4 Columns + Complementary 3 Cards) -->
+    <section class="max-w-7xl mx-auto px-6 py-16">
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-black text-navy">NOS FORMULES</h2>
+        <p class="text-slate-600 mt-2">Votre déménagement <strong>zen</strong>, fiable et économique. → Trouvez rapidement la prestation qui vous correspond.</p>
+      </div>
+
+      <div id="homeFormulesGrid" class="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Complementary -->
+      <div class="mt-12 bg-slate-50 border border-slate-200 rounded-2xl p-7">
+        <p class="text-sm font-bold text-navy mb-5 text-center">Les diverses solutions DZFE vous proposent également des solutions complémentaires :</p>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="flip-card h-44" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+              <div class="flip-front bg-white border-2 border-navy shadow-sm">
+                <div class="text-2xl mb-2">📦</div>
+                <div class="font-black text-navy text-lg">Garde-Meubles</div>
+              </div>
+              <div class="flip-back bg-navy text-white">
+                <div class="font-bold text-gold mb-1">Stockage Sécurisé</div>
+                <p class="text-xs text-slate-200">Box surveillés et climatisés, durée flexible selon vos besoins.</p>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="openDevisWithPlan('LOCATION CAMION AVEC CHAUFFEUR')" class="bg-white border-2 border-slate-300 hover:border-navy rounded-2xl p-6 h-44 flex flex-col items-center justify-center text-center shadow-sm transition">
+            <div class="text-2xl mb-2">🚚</div>
+            <div class="font-black text-navy text-lg">Location camion avec chauffeur</div>
+            <span class="text-xs text-slate-500 mt-1">Cliquer pour demander un devis</span>
+          </button>
+
+          <div class="bg-white border-2 border-gold rounded-2xl p-6 h-44 flex flex-col items-center justify-center text-center shadow-sm">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-red-dz">Petit déménagement</div>
+            <div class="font-black text-navy text-lg mt-1">À partir de 350 €</div>
+            <div class="w-full mt-3">
+              <div class="flex justify-between text-[10px] font-bold mb-1">
+                <span class="text-red-dz">VOUS 85%</span>
+                <span class="text-navy">15% NOUS</span>
+              </div>
+              <div class="h-2 bg-navy rounded-full overflow-hidden">
+                <div class="h-full bg-red-dz" style="width:85%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       VIEW 2: FORMULES & COMPARATIF COMPLET
+  ========================================================= -->
+  <section id="view-formules" class="view-section py-14 px-6 bg-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-10">
+        <h2 class="text-4xl font-black text-navy">NOS FORMULES</h2>
+        <p class="text-slate-600 mt-2 max-w-2xl mx-auto">4 formules pensées pour chaque situation, de l'essentiel au tout inclus. Transparent, sans surprise.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+        <!-- ECO -->
+        <div class="border-2 border-navy rounded-2xl overflow-hidden flex flex-col shadow-sm bg-white">
+          <div class="bg-navy text-white text-center py-2.5 font-black tracking-widest text-xs">ÉCO</div>
+          <div class="p-6 flex-1 flex flex-col">
+            <h3 class="text-xl font-black text-navy">CLASSE ÉCO</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Le strict minimum de déménagement.</p>
+            <ul class="space-y-2.5 text-xs text-slate-700 flex-1 mb-6">
+              <li>✅ Cartons et adhésifs fournis</li>
+              <li>✅ Chargement, transport, déchargement</li>
+              <li>✅ Protection et remise en place du mobilier</li>
+              <li>✅ Reconnexion eau (lave-linge, frigo…)</li>
+              <li>✅ Remise en état des murs (état des lieux)</li>
+            </ul>
+            <button onclick="openDevisWithPlan('ECO')" class="w-full py-3 rounded-xl border-2 border-navy text-navy font-extrabold text-sm hover:bg-navy hover:text-white transition">Demander un devis</button>
+          </div>
+        </div>
+
+        <!-- STANDARD -->
+        <div class="border-2 border-slate-300 rounded-2xl overflow-hidden flex flex-col shadow-sm bg-white">
+          <div class="bg-slate-700 text-white text-center py-2.5 font-black tracking-widest text-xs">STANDARD</div>
+          <div class="p-6 flex-1 flex flex-col">
+            <h3 class="text-xl font-black text-navy">CLASSE S</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Le déménagement et montage de meubles.</p>
+            <ul class="space-y-2.5 text-xs text-slate-700 flex-1 mb-6">
+              <li>✅ Tout de la Classe Éco</li>
+              <li>✅ Protection des meubles, matelas et sommiers</li>
+              <li>✅ Démontage et remontage de vos meubles</li>
+              <li>✅ Emballage verrerie et objets fragiles</li>
+              <li>✅ Mise en penderie de vos vêtements (option)</li>
+            </ul>
+            <button onclick="openDevisWithPlan('STANDARD')" class="w-full py-3 rounded-xl border-2 border-navy text-navy font-extrabold text-sm hover:bg-navy hover:text-white transition">Demander un devis</button>
+          </div>
+        </div>
+
+        <!-- DETENTE -->
+        <div class="border-2 border-red-dz rounded-2xl overflow-hidden flex flex-col shadow-md bg-white">
+          <div class="bg-red-dz text-white text-center py-2.5 font-black tracking-widest text-xs">DÉTENTE</div>
+          <div class="p-6 flex-1 flex flex-col">
+            <h3 class="text-xl font-black text-navy">CLASSE D</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Le déménagement serein.</p>
+            <ul class="space-y-2.5 text-xs text-slate-700 flex-1 mb-6">
+              <li>✅ Tout de la Classe Standard</li>
+              <li>✅ Emballage TV, HiFi, informatique</li>
+              <li>✅ Emballage livres, CD, DVD</li>
+              <li>✅ Décrochage rideaux, tentures, objets fixés</li>
+              <li>✅ Démontage meubles spéciaux (bastide, armoire…)</li>
+            </ul>
+            <button onclick="openDevisWithPlan('DETENTE')" class="w-full py-3 rounded-xl bg-red-dz text-white font-extrabold text-sm hover:opacity-95 transition">Demander un devis</button>
+          </div>
+        </div>
+
+        <!-- CONFORT -->
+        <div class="border-2 border-gold rounded-2xl overflow-hidden flex flex-col shadow-md bg-amber-50/20">
+          <div class="bg-navy text-gold text-center py-2.5 font-black tracking-widest text-xs">CONFORT</div>
+          <div class="p-6 flex-1 flex flex-col">
+            <h3 class="text-xl font-black text-navy">CLASSE C</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Le déménagement sans effort.</p>
+            <ul class="space-y-2.5 text-xs text-slate-700 flex-1 mb-6">
+              <li>✅ Tout de la Classe Détente</li>
+              <li>✅ Branchement complet électroménagers et tech</li>
+              <li>✅ Service premium personnalisé</li>
+              <li>✅ Coordination dédiée tout au long du projet</li>
+              <li>✅ Rien à faire, on s'occupe de tout</li>
+            </ul>
+            <button onclick="openDevisWithPlan('CONFORT')" class="w-full py-3 rounded-xl border-2 border-navy text-navy font-extrabold text-sm hover:bg-navy hover:text-white transition">Demander un devis</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mb-14">
+        <button onclick="document.getElementById('comparatifBox').scrollIntoView({behavior:'smooth'})" class="px-7 py-3 rounded-xl bg-navy text-white font-extrabold text-sm shadow hover:bg-navy-dark transition">
+          Voir le comparatif complet ↓
+        </button>
+      </div>
+
+      <!-- Comment ça marche -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-8 mb-14">
+        <h3 class="text-2xl font-black text-navy text-center mb-8">COMMENT ÇA MARCHE ?</h3>
+        <div class="grid md:grid-cols-4 gap-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200">
+            <div class="text-xs font-black text-red-dz tracking-widest">ÉTAPE 01</div>
+            <div class="font-bold text-navy mt-1">Devis gratuit</div>
+            <p class="text-xs text-slate-600 mt-1">Formulaire en 2 min, réponse sous 24h, sans engagement.</p>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-slate-200">
+            <div class="text-xs font-black text-red-dz tracking-widest">ÉTAPE 02</div>
+            <div class="font-bold text-navy mt-1">Planification</div>
+            <p class="text-xs text-slate-600 mt-1">Formule adaptée et date confirmée ensemble.</p>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-slate-200">
+            <div class="text-xs font-black text-red-dz tracking-widest">ÉTAPE 03</div>
+            <div class="font-bold text-navy mt-1">Jour J</div>
+            <p class="text-xs text-slate-600 mt-1">Notre équipe dédiée s'occupe de tout.</p>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-slate-200">
+            <div class="text-xs font-black text-red-dz tracking-widest">ÉTAPE 04</div>
+            <div class="font-bold text-navy mt-1">Emménagement</div>
+            <p class="text-xs text-slate-600 mt-1">Mobilier installé, appareils reconnectés, clés en main.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full 4-Section Comparison Matrix -->
+      <div id="comparatifBox" class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <div class="bg-navy text-white px-6 py-4 flex items-center justify-between">
+          <h3 class="font-black tracking-wide text-lg">MATRICE COMPARATIVE COMPLÈTE DES PRESTATIONS</h3>
+          <span class="text-xs text-gold font-bold">I · II · III · IV</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="sticky top-20 bg-slate-100 text-navy z-20 border-b border-slate-300">
+              <tr>
+                <th class="p-4 font-black">PRESTATION</th>
+                <th class="p-4 text-center font-black text-navy">ÉCO<br><span class="text-[11px] font-semibold text-slate-500">Classe Éco</span></th>
+                <th class="p-4 text-center font-black text-slate-700">STANDARD<br><span class="text-[11px] font-semibold text-slate-500">Classe S</span></th>
+                <th class="p-4 text-center font-black text-red-dz">DÉTENTE<br><span class="text-[11px] font-semibold text-slate-500">Classe D</span></th>
+                <th class="p-4 text-center font-black text-gold">CONFORT<br><span class="text-[11px] font-semibold text-slate-500">Classe C</span></th>
+              </tr>
+            </thead>
+            <tbody id="comparisonMatrixBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+        <div class="bg-slate-50 px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200">
+          <span class="text-sm font-bold text-navy">Demander un devis :</span>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="openDevisWithPlan('ECO')" class="px-5 py-2 rounded-lg border-2 border-navy text-navy font-bold text-xs hover:bg-navy hover:text-white transition">ÉCO</button>
+            <button onclick="openDevisWithPlan('STANDARD')" class="px-5 py-2 rounded-lg border-2 border-slate-700 text-slate-700 font-bold text-xs hover:bg-slate-700 hover:text-white transition">STANDARD</button>
+            <button onclick="openDevisWithPlan('DETENTE')" class="px-5 py-2 rounded-lg bg-red-dz text-white font-bold text-xs hover:opacity-95 transition">DÉTENTE</button>
+            <button onclick="openDevisWithPlan('CONFORT')" class="px-5 py-2 rounded-lg bg-navy text-gold font-bold text-xs hover:bg-navy-dark transition">CONFORT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 3: DEVIS MULTI-ÉTAPES + CONSEILS
+  ========================================================= -->
+  <section id="view-devis" class="view-section py-14 px-6 bg-white">
+    <div class="max-w-5xl mx-auto">
+      <div class="bg-navy text-white rounded-t-3xl p-8 text-center">
+        <span class="inline-block bg-red-dz text-white text-xs font-black tracking-widest px-4 py-1 rounded-full mb-3">
+          GRATUIT & SANS ENGAGEMENT
+        </span>
+        <h2 class="text-4xl font-black">VOTRE DEVIS EN 2 MINUTES</h2>
+        <p class="text-slate-300 text-sm mt-2">Nos équipes vous répondent sous 24h.</p>
+        <div class="flex justify-center gap-6 text-xs font-semibold text-slate-200 mt-4">
+          <span>✔️ Sans engagement</span>
+          <span>✔️ Réponse sous 24h</span>
+          <span>✔️ 100% gratuit</span>
+        </div>
+      </div>
+
+      <div class="border-x border-b border-slate-200 rounded-b-3xl p-8 shadow-xl bg-white">
+        <!-- Stepper -->
+        <div class="grid grid-cols-3 gap-4 mb-8 pb-5 border-b border-slate-200">
+          <button id="stepTab1" onclick="goStep(1)" class="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-navy text-white font-bold text-sm">
+            <span>1</span><span>Logement & Accès</span>
+          </button>
+          <button id="stepTab2" onclick="goStep(2)" class="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 text-slate-500 font-bold text-sm">
+            <span>2</span><span>Vos Coordonnées</span>
+          </button>
+          <button id="stepTab3" onclick="goStep(3)" class="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 text-slate-500 font-bold text-sm">
+            <span>3</span><span>Récapitulatif</span>
+          </button>
+        </div>
+
+        <!-- STEP 1 -->
+        <div id="devisStep1" class="space-y-6">
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-2">Type de prestation *</label>
+              <select id="f_prestation" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-white">
+                <option value="">Sélectionnez une formule</option>
+                <option value="ECO">ECO</option>
+                <option value="STANDARD">STANDARD</option>
+                <option value="DETENTE">DETENTE</option>
+                <option value="CONFORT">CONFORT</option>
+                <option value="LOCATION CAMION AVEC CHAUFFEUR">LOCATION CAMION AVEC CHAUFFEUR</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-2">Date du déménagement *</label>
+              <input id="f_date" type="date" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" />
+            </div>
+          </div>
+
+          <!-- 2-Column Logements -->
+          <div class="grid md:grid-cols-2 gap-6">
+            <!-- Départ -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase tracking-wider text-navy">🏠 Lieu de départ *</span>
+                <div class="inline-flex bg-white border border-slate-300 rounded-lg overflow-hidden text-xs font-bold">
+                  <button type="button" id="depZoneFr" onclick="setZone('dep','France')" class="px-3 py-1.5 bg-navy text-white">France</button>
+                  <button type="button" id="depZoneEu" onclick="setZone('dep','Europe')" class="px-3 py-1.5 text-slate-600">Europe</button>
+                </div>
+              </div>
+
+              <div class="relative">
+                <input id="depCityInput" type="text" autocomplete="off" placeholder="Ex: Paris, Lyon..." oninput="showAutocomplete('dep')" onfocus="showAutocomplete('dep')" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm bg-white" />
+                <div id="depAutocomplete" class="autocomplete-list hidden"></div>
+              </div>
+
+              <select id="depCountrySelect" class="hidden w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm bg-white">
+                <option value="">Choisir un pays</option>
+                <option>Allemagne</option>
+                <option>Belgique</option>
+                <option>Luxembourg</option>
+                <option>Suisse</option>
+                <option>Italie</option>
+              </select>
+
+              <div class="grid grid-cols-2 gap-3 text-xs font-bold text-slate-700">
+                <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer">
+                  <input type="radio" name="depType" value="Maison" checked /> 🏡 Maison
+                </label>
+                <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer">
+                  <input type="radio" name="depType" value="Appartement" /> 🏢 Appart
+                </label>
+              </div>
+
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <div id="depDuplexSwitch" onclick="toggleSwitch('depDuplex')" class="switch-track"><div class="switch-thumb"></div></div>
+                  <span>Duplex</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <div id="depAscSwitch" onclick="toggleSwitch('depAsc')" class="switch-track"><div class="switch-thumb"></div></div>
+                  <span>Ascenseur</span>
+                </label>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">ÉTAGES SANS ASCENSEUR</label>
+                <input id="depFloors" type="number" min="0" value="0" class="w-28 border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+              </div>
+            </div>
+
+            <!-- Arrivée -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase tracking-wider text-navy">📍 Lieu d'arrivée *</span>
+                <div class="inline-flex bg-white border border-slate-300 rounded-lg overflow-hidden text-xs font-bold">
+                  <button type="button" id="arrZoneFr" onclick="setZone('arr','France')" class="px-3 py-1.5 bg-navy text-white">France</button>
+                  <button type="button" id="arrZoneEu" onclick="setZone('arr','Europe')" class="px-3 py-1.5 text-slate-600">Europe</button>
+                </div>
+              </div>
+
+              <div class="relative">
+                <input id="arrCityInput" type="text" autocomplete="off" placeholder="Ex: Marseille, Lille..." oninput="showAutocomplete('arr')" onfocus="showAutocomplete('arr')" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm bg-white" />
+                <div id="arrAutocomplete" class="autocomplete-list hidden"></div>
+              </div>
+
+              <select id="arrCountrySelect" class="hidden w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm bg-white">
+                <option value="">Choisir un pays</option>
+                <option>Allemagne</option>
+                <option>Belgique</option>
+                <option>Luxembourg</option>
+                <option>Suisse</option>
+                <option>Italie</option>
+              </select>
+
+              <div class="grid grid-cols-2 gap-3 text-xs font-bold text-slate-700">
+                <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer">
+                  <input type="radio" name="arrType" value="Maison" checked /> 🏡 Maison
+                </label>
+                <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer">
+                  <input type="radio" name="arrType" value="Appartement" /> 🏢 Appart
+                </label>
+              </div>
+
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <div id="arrDuplexSwitch" onclick="toggleSwitch('arrDuplex')" class="switch-track"><div class="switch-thumb"></div></div>
+                  <span>Duplex</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <div id="arrAscSwitch" onclick="toggleSwitch('arrAsc')" class="switch-track"><div class="switch-thumb"></div></div>
+                  <span>Ascenseur</span>
+                </label>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">ÉTAGES SANS ASCENSEUR</label>
+                <input id="arrFloors" type="number" min="0" value="0" class="w-28 border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div id="step1Error" class="hidden text-sm font-bold text-red-dz bg-red-50 border border-red-200 rounded-xl px-4 py-3"></div>
+
+          <div class="flex justify-end">
+            <button type="button" onclick="validateStep1()" class="px-8 py-3.5 rounded-xl bg-navy text-white font-extrabold text-sm hover:bg-navy-dark transition">
+              Suivant →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="devisStep2" class="hidden space-y-6">
+          <div class="grid md:grid-cols-3 gap-5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Civilité *</label>
+              <select id="f_civility" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-white">
+                <option value="Choisir">Choisir</option>
+                <option value="M.">M.</option>
+                <option value="Mme">Mme</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Prénom *</label>
+              <input id="f_firstName" type="text" placeholder="Jean" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nom *</label>
+              <input id="f_lastName" type="text" placeholder="Dupont" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Téléphone *</label>
+              <input id="f_phone" type="tel" placeholder="0783064700" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Email *</label>
+              <input id="f_email" type="email" placeholder="jean.dupont@email.fr" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Message (optionnel)</label>
+            <textarea id="f_message" rows="3" placeholder="Ex: objets fragiles, piano, accès difficile..." class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm"></textarea>
+          </div>
+
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-navy">
+            🔒 <strong>Vos données sont protégées</strong> — utilisées uniquement pour établir votre devis, elles restent confidentielles.
+          </div>
+
+          <div class="flex justify-between">
+            <button type="button" onclick="goStep(1)" class="px-6 py-3 rounded-xl border border-slate-300 font-bold text-slate-700">← Retour</button>
+            <button type="button" onclick="goStep(3)" class="px-8 py-3 rounded-xl bg-navy text-white font-extrabold text-sm hover:bg-navy-dark transition">Voir le récapitulatif →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div id="devisStep3" class="hidden space-y-6">
+          <div id="recapContent" class="grid md:grid-cols-2 gap-5"></div>
+
+          <div id="confirmBanner" class="hidden bg-emerald-50 border-2 border-emerald-500 text-emerald-900 rounded-2xl p-5 flex items-center gap-4">
+            <span class="text-2xl">✅</span>
+            <div>
+              <div class="font-black text-base">Demande envoyée !</div>
+              <div class="text-sm">Vous recevrez un email de confirmation. Nous vous répondons sous 24h.</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-between gap-4">
+            <button type="button" onclick="goStep(2)" class="px-6 py-3 rounded-xl border border-slate-300 font-bold text-slate-700">← Retour</button>
+            <button type="button" onclick="sendDevis()" class="px-8 py-3.5 rounded-xl bg-red-dz text-white font-extrabold text-sm shadow hover:opacity-95 transition">
+              Envoyer le devis ✈
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conseils Flip Grid (6 Cards) -->
+      <div class="mt-16">
+        <div class="text-center mb-8">
+          <p class="text-xs font-black tracking-widest text-red-dz uppercase">Bons à savoir</p>
+          <h3 class="text-3xl font-black text-navy mt-1">NOS CONSEILS DÉMÉNAGEMENT</h3>
+          <p class="text-sm text-slate-500 mt-1">Passez la souris ou cliquez sur chaque carte pour découvrir le conseil.</p>
+        </div>
+
+        <div id="conseilsGrid" class="grid md:grid-cols-3 gap-6"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 4: FAQ (3x3 Flip Grid)
+  ========================================================= -->
+  <section id="view-faq" class="view-section py-14 px-6 bg-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-10">
+        <p class="text-xs font-black tracking-widest text-gold uppercase">Centre d'aide</p>
+        <h2 class="text-4xl font-black text-navy mt-1">VOUS AVEZ DES QUESTIONS ? FAQ</h2>
+        <p class="text-sm text-slate-500 mt-2">Cliquez ou survolez une carte pour afficher la réponse détaillée.</p>
+      </div>
+
+      <div id="faqGrid" class="grid md:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 5: MENTIONS LÉGALES & RGPD
+  ========================================================= -->
+  <section id="view-mentions" class="view-section py-14 px-6 bg-slate-50">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-8">
+        <h2 class="text-4xl font-black text-navy">MENTIONS LÉGALES & POLITIQUE DE CONFIDENTIALITÉ</h2>
+        <p class="text-sm text-slate-500 mt-1">Conformité LCEN (Loi n° 2004-575) & RGPD (Règlement UE 2016/679).</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <aside class="lg:col-span-3 sticky top-24 bg-white border border-slate-200 rounded-2xl p-4 space-y-1 text-xs">
+          <div class="font-black text-navy uppercase tracking-wider px-3 py-2">Sommaire</div>
+          <a href="#sec-editeur" class="legal-nav-btn active block px-3 py-2 rounded-lg">I. Éditeur du site</a>
+          <a href="#sec-hebergement" class="legal-nav-btn block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">II. Hébergement</a>
+          <a href="#sec-conditions" class="legal-nav-btn block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">III. Conditions d'utilisation</a>
+          <a href="#sec-propriete" class="legal-nav-btn block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">IV. Propriété intellectuelle</a>
+          <a href="#sec-liens" class="legal-nav-btn block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">V. Liens hypertextes</a>
+          <a href="#sec-securite" class="legal-nav-btn block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">VI. Sécurité informatique</a>
+          <a href="#sec-rgpd" class="legal-nav-btn block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">VII. Confidentialité & RGPD</a>
+          <a href="#sec-mediation" class="legal-nav-btn block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">VIII. Médiation</a>
+          <a href="#sec-droit" class="legal-nav-btn block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">IX. Droit applicable</a>
+          <a href="#sec-responsabilite" class="legal-nav-btn block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">X. Responsabilité</a>
+        </aside>
+
+        <div class="lg:col-span-9 bg-white border border-slate-200 rounded-2xl p-8 space-y-8 text-sm text-slate-700 leading-relaxed">
+          <div id="sec-editeur">
+            <h3 class="text-lg font-black text-navy mb-2">I. ÉDITEUR DU SITE</h3>
+            <p>Conformément à la <strong>loi n° 2004-575 du 21 juin 2004</strong> pour la confiance dans l'économie numérique (LCEN), le présent site est édité par :</p>
+            <div class="grid sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4 mt-3 text-xs">
+              <div><strong>Responsable :</strong> Fatih-Allah NIATI</div>
+              <div><strong>Statut :</strong> Entreprise individuelle (auto-entrepreneur)</div>
+              <div><strong>Adresse :</strong> <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded font-semibold">adresse complète de l'éditeur</span></div>
+              <div><strong>Activité :</strong> 4942Z — Déménagement</div>
+              <div><strong>Téléphone :</strong> 07 83 06 47 00</div>
+              <div><strong>Email :</strong> contact@dzfe.fr</div>
+            </div>
+          </div>
+
+          <div id="sec-hebergement">
+            <h3 class="text-lg font-black text-navy mb-2">II. HÉBERGEMENT</h3>
+            <p>Le site est hébergé par <strong>Nom de l'hébergeur</strong>, dont le siège social est situé à <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded font-semibold">adresse complète de l'hébergeur</span>. Conformément à l'<strong>article 6-I-2° de la LCEN</strong>, ses coordonnées sont tenues à la disposition du public.</p>
+          </div>
+
+          <div id="sec-conditions">
+            <h3 class="text-lg font-black text-navy mb-2">III. CONDITIONS D'UTILISATION</h3>
+            <p>L'utilisation du site implique l'acceptation pleine et entière des présentes conditions. DZFE se réserve le droit de les modifier à tout moment, sans préavis.</p>
+          </div>
+
+          <div id="sec-propriete">
+            <h3 class="text-lg font-black text-navy mb-2">IV. PROPRIÉTÉ INTELLECTUELLE</h3>
+            <p>L'ensemble des contenus figurant sur ce site (textes, images, logos, icônes, structure) sont la propriété exclusive de DZFE et sont protégés par les lois françaises et internationales relatives à la propriété intellectuelle.</p>
+          </div>
+
+          <div id="sec-liens">
+            <h3 class="text-lg font-black text-navy mb-2">V. LIENS HYPERTEXTES</h3>
+            <p>Le site peut contenir des liens vers des sites tiers. DZFE n'exerce aucun contrôle sur ces sites et décline toute responsabilité quant aux informations qui y figurent.</p>
+          </div>
+
+          <div id="sec-securite">
+            <h3 class="text-lg font-black text-navy mb-2">VI. SÉCURITÉ INFORMATIQUE</h3>
+            <p>Afin d'assurer sa sécurité, ce site emploie des logiciels permettant de contrôler le flux et d'identifier les tentatives non autorisées de connexion.</p>
+          </div>
+
+          <div id="sec-rgpd" class="space-y-3">
+            <h3 class="text-lg font-black text-navy">VII. POLITIQUE DE CONFIDENTIALITÉ & RGPD</h3>
+            <p><strong>Article 1 — Préambule :</strong> La présente politique s'applique au site www.dzfe.fr, conformément au <strong>Règlement (UE) 2016/679 (RGPD)</strong> et à la loi n° 78-17 modifiée.</p>
+            <p><strong>Article 2 — Principes généraux :</strong> Les données sont traitées de manière licite, loyale et transparente, uniquement pour établir vos devis de déménagement.</p>
+            <p><strong>Article 3 — Données collectées et durées :</strong> Civilité, prénom, nom, téléphone, email, adresses de départ et d'arrivée, volume estimé. Conservées pendant une durée maximale de <strong>3 ans</strong> à compter du dernier contact.</p>
+            <p><strong>Article 4 — Responsable du traitement :</strong> Fatih-Allah NIATI — contact@dzfe.fr.</p>
+            <p><strong>Article 5 — Droits des utilisateurs :</strong> Accès, rectification, effacement, limitation, portabilité, opposition (réponse sous 30 jours, réclamation possible auprès de la CNIL).</p>
+            <p><strong>Article 6 — Cookies :</strong> Ce site n'utilise pas de cookies publicitaires ou de tracking.</p>
+          </div>
+
+          <div id="sec-mediation">
+            <h3 class="text-lg font-black text-navy mb-2">VIII. MÉDIATION</h3>
+            <p>Conformément aux dispositions du Code de la consommation (article L.612-1), tout consommateur peut recourir gratuitement à un médiateur de la consommation.</p>
+          </div>
+
+          <div id="sec-droit">
+            <h3 class="text-lg font-black text-navy mb-2">IX. DROIT APPLICABLE & TRIBUNAL COMPÉTENT</h3>
+            <p>Les présentes mentions légales sont soumises au droit français. En cas de litige, les tribunaux français seront seuls compétents.</p>
+          </div>
+
+          <div id="sec-responsabilite">
+            <h3 class="text-lg font-black text-navy mb-2">X. RESPONSABILITÉ</h3>
+            <p>DZFE s'efforce d'assurer l'exactitude des informations publiées sur le site mais ne peut garantir leur exhaustivité.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WAVE-TOP FOOTER -->
+  <div class="bg-white">
+    <svg class="wave-top" viewBox="0 0 1440 80" preserveAspectRatio="none">
+      <path fill="#0a2259" d="M0,40 C240,95 480,-10 720,40 C960,90 1200,0 1440,45 L1440,80 L0,80 Z"></path>
+    </svg>
+  </div>
+  <footer class="bg-navy text-white pt-6 pb-8 px-6">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
+      <div>
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-11 h-11 rounded-full bg-white text-navy font-black text-xs flex items-center justify-center">DZFE</div>
+          <div>
+            <div class="font-black tracking-wide">DÉMÉNAGEMENT</div>
+            <div class="text-xs text-slate-300">Zone France Europe</div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">Votre partenaire de confiance pour un déménagement zen, fiable et économique.</p>
+      </div>
+
+      <div>
+        <h4 class="font-extrabold text-sm tracking-wider uppercase mb-3 text-slate-200">Navigation</h4>
+        <ul class="space-y-2 text-sm text-slate-300">
+          <li><button onclick="switchView('accueil')" class="hover:text-gold">› Accueil</button></li>
+          <li><button onclick="switchView('formules')" class="hover:text-gold">› Nos formules</button></li>
+          <li><button onclick="switchView('devis')" class="hover:text-gold">› Demander un devis</button></li>
+          <li><button onclick="switchView('faq')" class="hover:text-gold">› FAQ</button></li>
+          <li><button onclick="switchView('mentions')" class="hover:text-gold">› Mentions légales & Confidentialité</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-extrabold text-sm tracking-wider uppercase mb-3 text-slate-200">Nous contacter</h4>
+        <div class="space-y-2 text-sm mb-4">
+          <div><a href="tel:0783064700" class="font-bold hover:text-gold">📞 07 83 06 47 00</a><br /><span class="text-xs text-slate-400">Lun - Sam · 8h à 19h</span></div>
+          <div><a href="mailto:contact@dzfe.fr" class="hover:text-gold">✉️ contact@dzfe.fr</a></div>
+        </div>
+        <button onclick="switchView('devis')" class="bg-gold text-navy font-extrabold text-sm px-6 py-2.5 rounded-xl hover:opacity-95 transition">
+          Devis gratuit →
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center text-xs text-slate-400 pt-6 gap-2">
+      <span>© 2026 DZFE. Déménagement Zone France Europe</span>
+      <span>Partout en France et en Europe</span>
+    </div>
+  </footer>
+
+  <script>
+    // Data
+    const homeFormules = [
+      { name: 'Classe Économique', desc: 'Le strict minimum pour les petits budgets.', price: '500 €', vous: 85, nous: 15, stars: '★☆☆☆☆', plan: 'ECO' },
+      { name: 'Classe Standard', desc: 'L’équilibre idéal entre confort et budget.', price: '700 €', vous: 50, nous: 50, stars: '★★☆☆☆', plan: 'STANDARD' },
+      { name: 'Classe Détente', desc: 'On s’occupe du gros matériel pour vous.', price: '850 €', vous: 20, nous: 80, stars: '★★★☆☆', plan: 'DETENTE' },
+      { name: 'Classe Confort', desc: 'Prestation VIP, vous ne touchez à rien !', price: '1100 €', vous: 0, nous: 100, stars: '★★★★★', plan: 'CONFORT' }
+    ];
+
+    const comparisonData = [
+      { section: 'I - AVANT LE DÉMÉNAGEMENT : PRÉPARATION' },
+      { label: 'Retrait des emballages en agence ou mise à disposition par rôle', sub: 'Cartons et adhésifs compris dans la tarification (éco, dans la limite des besoins)', eco: 'check', std: 'check', det: 'check', cnf: 'check' },
+      { section: 'II - AU DÉPART : CONDITIONNEMENT DE VOS EFFETS' },
+      { label: 'Protection de vos meubles, de vos matelas et sommiers', eco: 'check', std: 'check', det: 'check', cnf: 'check' },
+      { label: 'Démontage de vos meubles', sub: 'Si nécessaire', eco: 'dash', std: 'check', det: 'check', cnf: 'check' },
+      { label: 'Emballage de vos vêtements sur cintre', sub: 'Penderie spécial déménagement', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Emballage de votre vaisselle et de vos objets fragiles', sub: 'Assiettes, verrerie, etc.', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Emballage de votre TV, HiFi, informatique, vidéo, etc.', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Emballage des matériels et objets non fragiles', eco: 'dash', std: 'dash', det: 'check', cnf: 'check' },
+      { label: 'Emballage de votre linge de maison et de vos vêtements pliés', eco: 'dash', std: 'dash', det: 'check', cnf: 'check' },
+      { label: 'Déconnexion des alimentations en eau de vos appareils électroménagers', sub: 'Lave-linge, sèche-linge, lave-vaisselle, réfrigérateur, congélateur, etc.', eco: 'dash', std: 'dash', det: 'check', cnf: 'check' },
+      { label: 'Débranchement de vos appareils électroménagers, TV, audio, informatique, etc.', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Emballage de vos livres, CD, DVD', eco: 'dash', std: 'dash', det: 'check', cnf: 'check' },
+      { label: 'Décrochage des rideaux, voilages, tentures', eco: 'dash', std: 'dash', det: 'check', cnf: 'check' },
+      { label: 'Décrochage d’objets fixés aux murs, planchers et plafonds', sub: 'Tringles, meubles de cuisine et ou de salle de bains', eco: 'dash', std: 'dash', det: 'check', cnf: 'check' },
+      { label: 'Décrochage des luminaires « lustres », miroirs, cadres et tableaux « non scellés »', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Démontage de meubles spéciaux qui nécessitent des compétences particulières', sub: 'Lit pont à baldaquin, bibliothèque, armoire chauffée, etc.', eco: 'dash', std: 'dash', det: 'opt', cnf: 'check' },
+      { label: 'Emballage de vos effets personnels « du petit linge »', eco: 'dash', std: 'dash', det: 'dash', cnf: 'check' },
+      { label: 'Remise en état des murs, plafonds pour l’état des lieux', sub: 'Rebouchage des trous et autres défauts, uniquement sur devis', eco: 'check', std: 'check', det: 'check', cnf: 'check' },
+      { section: 'III - TRANSPORT : MANUTENTION ET TRANSPORT DE VOS BIENS « VOTRE MOBILIER »' },
+      { label: 'Chargement du camion', eco: 'check', std: 'check', det: 'check', cnf: 'check' },
+      { label: 'Calage, arrimage et transport', eco: 'check', std: 'check', det: 'check', cnf: 'check' },
+      { label: 'Déchargement du camion et emménagement', eco: 'check', std: 'check', det: 'check', cnf: 'check' },
+      { label: 'Transport de vos plantes et végétaux', eco: 'dash', std: 'dash', det: 'dash', cnf: 'opt' },
+      { label: 'Prise en charge de vos animaux « sur demande »', eco: 'dash', std: 'dash', det: 'dash', cnf: 'opt' },
+      { section: 'IV - À DESTINATION : DÉBALLAGE DE VOS EFFETS' },
+      { label: 'Mise en place du mobilier selon vos directives', eco: 'check', std: 'check', det: 'check', cnf: 'check' },
+      { label: 'Remontage de vos meubles', sub: 'Quand ils ont été démontés par nos soins', eco: 'dash', std: 'check', det: 'check', cnf: 'check' },
+      { label: 'Déballage de vos vêtements sur cintres', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Déballage de votre vaisselle et de vos objets fragiles', sub: 'Assiettes, verrerie, etc.', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Déballage de votre télévision, HiFi, informatique, vidéo, etc.', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Déballage de votre linge de maison et de vos vêtements pliés', eco: 'dash', std: 'dash', det: 'check', cnf: 'check' },
+      { label: 'Déballage des matériels et objets divers non fragiles', eco: 'dash', std: 'dash', det: 'check', cnf: 'check' },
+      { label: 'Remontage de meubles spéciaux qui nécessitent des compétences particulières', sub: 'Lit pont à baldaquin, bibliothèque, armoire chauffée, etc. — Si démontés par nos soins', eco: 'dash', std: 'dash', det: 'opt', cnf: 'check' },
+      { label: 'Repose des rideaux, voilages, tentures', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Déballage de vos livres, CD, DVD, etc.', eco: 'dash', std: 'dash', det: 'check', cnf: 'check' },
+      { label: 'Déballage de vos effets personnels « du petit linge »', eco: 'dash', std: 'dash', det: 'dash', cnf: 'check' },
+      { label: 'Reconnexion des alimentations en eau de vos appareils électroménagers', sub: 'Lave-linge, sèche-linge, lave-vaisselle, réfrigérateur, congélateur, etc.', eco: 'check', std: 'check', det: 'check', cnf: 'check' },
+      { label: 'Branchement de vos appareils électroménagers, TV, audio, vidéo, informatique', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Remise en place des luminaires « lustres », miroirs, cadres et tableaux « non scellés »', eco: 'dash', std: 'opt', det: 'check', cnf: 'check' },
+      { label: 'Repose des objets fixés aux murs, plafonds et planchers', sub: 'Tringles, meubles de cuisine et ou de salle de bains', eco: 'dash', std: 'dash', det: 'check', cnf: 'check' },
+      { label: 'Montage de cuisine équipée et/ou de meubles de salle de bains', sub: 'Montage standard ou sur mesure uniquement sur devis', eco: 'dash', std: 'opt', det: 'opt', cnf: 'check' }
+    ];
+
+    const conseilsData = [
+      { title: 'Triez avant d\'emballer', icon: '🗑️', bg: 'bg-navy text-white', back: 'Vendez, donnez ou recyclez ce dont vous n\'avez plus besoin pour réduire le volume et le coût.' },
+      { title: 'Déconnectez vos électroménagers la veille', icon: '⚡', bg: 'bg-red-dz text-white', back: 'Frigo, congélateur, lave-linge : vidés, dégivrés et secs avant le transport.' },
+      { title: 'Étiquetez chaque carton', icon: '🏷️', bg: 'bg-gold text-white', back: 'Notez la pièce de destination et la mention « Fragile » sur au moins deux côtés.' },
+      { title: 'Préparez votre sac de survie', icon: '💼', bg: 'bg-navy text-white', back: 'Documents importants, chargeurs, médicaments et tenues pour les 48 premières heures.' },
+      { title: 'Anticipez les démarches admin', icon: '📁', bg: 'bg-navy-dark text-white', back: 'Assurance, banque, internet, énergie : signalez votre changement d\'adresse 2 semaines avant.' },
+      { title: 'Protégez sans tout acheter', icon: '📦', bg: 'bg-red-dz text-white', back: 'Utilisez couvertures, vêtements et papier journal pour caler vaisselle et miroirs.' }
+    ];
+
+    const faqData = [
+      { q: 'Quelle zone géographique couvrez-vous ?', a: 'France métropolitaine entière et Europe : Paris, Lyon, Bordeaux, Berlin, Madrid : aucune distance ne nous arrête.' },
+      { q: 'Mes affaires sont-elles assurées pendant le transport ?', a: 'Oui, tous vos biens sont couverts de la prise en charge jusqu\'à la livraison. Les garanties sont précisées dans votre devis.' },
+      { q: 'Intervenez-vous le week-end et les jours fériés ?', a: 'Oui, du lundi au samedi. Pour les jours fériés, contactez-nous directement : on étudie les disponibilités au cas par cas.' },
+      { q: 'Combien de temps dure un déménagement ?', a: 'De 3h pour un studio à une journée complète pour une grande maison, selon le volume et la distance.' },
+      { q: 'Proposez-vous le montage et démontage des meubles ?', a: 'Oui : armoires, lits, bibliothèques, cuisines. On démonte au départ et remonte à l\'arrivée, clé en main.' },
+      { q: 'Comment gérez-vous les objets très fragiles ?', a: 'Miroirs, œuvres d\'art, vaisselle, électronique : chaque pièce est emballée individuellement avec papier bulle et cartons renforcés.' },
+      { q: 'Puis-je annuler ou reporter ma date de déménagement ?', a: 'Oui, prévenez-nous dès que possible. On trouve une nouvelle date ensemble, sans frais si le délai est raisonnable.' },
+      { q: 'Fournissez-vous les cartons et le matériel d\'emballage ?', a: 'Oui : cartons toutes tailles, papier bulle, adhésif, couvertures de protection. Tout inclus ou disponible en option selon la formule.' },
+      { q: 'Comment gérez-vous un accès difficile (escaliers étroits, rue sans stationnement) ?', a: 'On évalue l\'accès dès le devis. Escaliers, zones piétonnes, stationnement limité : tout est anticipé pour le jour J.' },
+      { q: 'Intervenez-vous pour les déménagements d\'entreprises ?', a: 'Oui : bureaux, locaux commerciaux, entrepôts. On planifie l\'intervention pour minimiser la coupure de votre activité.' },
+      { q: 'Proposez-vous un stockage temporaire sécurisé ?', a: 'Oui, notre entrepôt est disponible en cas de décalage entre deux logements. Durée flexible, tarif sur mesure.' },
+      { q: 'Quels moyens de paiement acceptez-vous ?', a: 'Virement bancaire, chèque, espèces. Des facilités de paiement en plusieurs fois peuvent être étudiées sur demande.' }
+    ];
+
+    const citiesFR = ['Paris', 'Lyon', 'Marseille', 'Lille', 'Toulouse', 'Nice', 'Nantes', 'Bordeaux', 'Strasbourg', 'Rennes', 'Montpellier', 'Lyvel', 'Lynde', 'Lyon-La-Foret', 'Pantin', 'Parcoy', 'Parcey', 'Saint-Paul'];
+
+    // Render Home Formules
+    const homeGrid = document.getElementById('homeFormulesGrid');
+    homeFormules.forEach(f => {
+      homeGrid.innerHTML += `
+        <div class="bg-white border-2 border-slate-200 hover:border-navy rounded-2xl p-6 flex flex-col justify-between shadow-sm transition">
+          <div>
+            <div class="text-xs text-gold font-bold tracking-widest mb-1">${f.stars}</div>
+            <h3 class="text-xl font-black text-navy">${f.name}</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">${f.desc}</p>
+            <div class="text-[11px] font-bold text-slate-400 uppercase">À partir de</div>
+            <div class="text-3xl font-black text-navy mb-4">${f.price}</div>
+            <div class="mb-5">
+              <div class="flex justify-between text-[11px] font-extrabold mb-1">
+                <span class="text-red-dz">VOUS ${f.vous}%</span>
+                <span class="text-navy">${f.nous}% NOUS</span>
+              </div>
+              <div class="h-2.5 bg-navy rounded-full overflow-hidden">
+                <div class="h-full bg-red-dz" style="width:${f.vous}%"></div>
+              </div>
+            </div>
+          </div>
+          <button onclick="openDevisWithPlan('${f.plan}')" class="w-full py-2.5 rounded-xl bg-navy text-white font-bold text-sm hover:bg-red-dz transition">
+            En savoir plus
+          </button>
+        </div>
+      `;
+    });
+
+    // Render Comparison Matrix
+    const matrixBody = document.getElementById('comparisonMatrixBody');
+    const renderIcon = (type) => {
+      if (type === 'check') return '<span class="inline-flex w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-black items-center justify-center text-xs">✓</span>';
+      if (type === 'opt') return '<span class="inline-flex w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-black items-center justify-center text-xs">O</span>';
+      return '<span class="text-slate-400 font-bold">—</span>';
+    };
+    comparisonData.forEach(row => {
+      if (row.section) {
+        matrixBody.innerHTML += `
+          <tr class="bg-slate-100/90">
+            <td colspan="5" class="px-4 py-3 font-black text-xs tracking-wider text-navy uppercase">${row.section}</td>
+          </tr>
+        `;
+      } else {
+        matrixBody.innerHTML += `
+          <tr class="hover:bg-slate-50/80">
+            <td class="p-4">
+              <div class="font-semibold text-slate-800">${row.label}</div>
+              ${row.sub ? `<div class="text-xs text-slate-500 mt-0.5">${row.sub}</div>` : ''}
+            </td>
+            <td class="p-4 text-center">${renderIcon(row.eco)}</td>
+            <td class="p-4 text-center">${renderIcon(row.std)}</td>
+            <td class="p-4 text-center">${renderIcon(row.det)}</td>
+            <td class="p-4 text-center">${renderIcon(row.cnf)}</td>
+          </tr>
+        `;
+      }
+    });
+
+    // Render Conseils
+    const conseilsGrid = document.getElementById('conseilsGrid');
+    conseilsData.forEach(c => {
+      conseilsGrid.innerHTML += `
+        <div class="flip-card h-56" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front ${c.bg} shadow-md">
+              <div class="text-4xl mb-3">${c.icon}</div>
+              <div class="font-extrabold text-lg">${c.title}</div>
+            </div>
+            <div class="flip-back bg-white border-2 border-navy text-navy shadow-md">
+              <div class="text-xs font-black uppercase tracking-widest text-red-dz mb-2">Conseil DZFE</div>
+              <p class="text-sm text-slate-700 leading-relaxed">${c.back}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    // Render FAQ
+    const faqGrid = document.getElementById('faqGrid');
+    faqData.forEach(item => {
+      faqGrid.innerHTML += `
+        <div class="flip-card h-56" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front bg-white border-2 border-gold/70 shadow-sm">
+              <div class="font-extrabold text-navy text-base leading-snug">${item.q}</div>
+              <span class="mt-3 text-[11px] font-bold text-gold uppercase tracking-wider">Voir la réponse →</span>
+            </div>
+            <div class="flip-back bg-navy text-white shadow-md border-2 border-gold">
+              <p class="text-sm leading-relaxed text-slate-100">${item.a}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    // Navigation
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('text-gold', 'border-gold');
+        } else {
+          btn.classList.remove('text-gold', 'border-gold');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDevisWithPlan(plan) {
+      document.getElementById('f_prestation').value = plan;
+      switchView('devis');
+      goStep(1);
+    }
+
+    // Zone toggle
+    function setZone(prefix, zone) {
+      const frBtn = document.getElementById(prefix + 'ZoneFr');
+      const euBtn = document.getElementById(prefix + 'ZoneEu');
+      const cityInp = document.getElementById(prefix + 'CityInput');
+      const countrySel = document.getElementById(prefix + 'CountrySelect');
+      if (zone === 'France') {
+        frBtn.className = 'px-3 py-1.5 bg-navy text-white';
+        euBtn.className = 'px-3 py-1.5 text-slate-600';
+        cityInp.classList.remove('hidden');
+        countrySel.classList.add('hidden');
+      } else {
+        euBtn.className = 'px-3 py-1.5 bg-navy text-white';
+        frBtn.className = 'px-3 py-1.5 text-slate-600';
+        cityInp.classList.add('hidden');
+        countrySel.classList.remove('hidden');
+      }
+    }
+
+    // Autocomplete
+    function showAutocomplete(prefix) {
+      const inp = document.getElementById(prefix + 'CityInput');
+      const list = document.getElementById(prefix + 'Autocomplete');
+      const q = inp.value.trim().toLowerCase();
+      const matches = citiesFR.filter(c => c.toLowerCase().includes(q));
+      if (!matches.length) { list.classList.add('hidden'); return; }
+      list.innerHTML = matches.map(m => `<div class="autocomplete-item" onclick="pickCity('${prefix}','${m}')">${m}</div>`).join('');
+      list.classList.remove('hidden');
+    }
+    function pickCity(prefix, val) {
+      document.getElementById(prefix + 'CityInput').value = val;
+      document.getElementById(prefix + 'Autocomplete').classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.relative')) {
+        document.querySelectorAll('.autocomplete-list').forEach(el => el.classList.add('hidden'));
+      }
+    });
+
+    // Switches
+    const switchState = { depDuplex: false, depAsc: false, arrDuplex: false, arrAsc: false };
+    function toggleSwitch(key) {
+      switchState[key] = !switchState[key];
+      document.getElementById(key + 'Switch').classList.toggle('active', switchState[key]);
+    }
+
+    // Stepper
+    function goStep(step) {
+      [1,2,3].forEach(i => {
+        document.getElementById('devisStep' + i).classList.toggle('hidden', i !== step);
+        const tab = document.getElementById('stepTab' + i);
+        tab.className = i === step
+          ? 'flex items-center justify-center gap-2 py-2.5 rounded-xl bg-navy text-white font-bold text-sm'
+          : 'flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 text-slate-500 font-bold text-sm';
+      });
+      if (step === 3) buildRecap();
+    }
+
+    function validateStep1() {
+      const err = document.getElementById('step1Error');
+      const depLoc = !document.getElementById('depCityInput').classList.contains('hidden')
+        ? document.getElementById('depCityInput').value.trim()
+        : document.getElementById('depCountrySelect').value;
+      const arrLoc = !document.getElementById('arrCityInput').classList.contains('hidden')
+        ? document.getElementById('arrCityInput').value.trim()
+        : document.getElementById('arrCountrySelect').value;
+
+      if (!depLoc || !arrLoc) {
+        err.textContent = 'Veuillez vérifier les lieux de départ et d\'arrivée.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      goStep(2);
+    }
+
+    function buildRecap() {
+      const plan = document.getElementById('f_prestation').value || 'Non précisée';
+      const date = document.getElementById('f_date').value || 'Non précisée';
+      const depLoc = !document.getElementById('depCityInput').classList.contains('hidden')
+        ? document.getElementById('depCityInput').value || 'France'
+        : document.getElementById('depCountrySelect').value || 'Europe';
+      const arrLoc = !document.getElementById('arrCityInput').classList.contains('hidden')
+        ? document.getElementById('arrCityInput').value || 'France'
+        : document.getElementById('arrCountrySelect').value || 'Europe';
+      const depType = document.querySelector('input[name="depType"]:checked').value;
+      const arrType = document.querySelector('input[name="arrType"]:checked').value;
+      const arrFloors = Number(document.getElementById('arrFloors').value || 0);
+      const arrAscBadge = switchState.arrAsc
+        ? '<span class="text-emerald-700 font-bold">Avec ascenseur</span>'
+        : `<span class="text-red-dz font-bold">Sans — ${arrFloors} étage(s)</span>`;
+
+      const civ = document.getElementById('f_civility').value;
+      const fn = document.getElementById('f_firstName').value || '-';
+      const ln = document.getElementById('f_lastName').value || '-';
+      const ph = document.getElementById('f_phone').value || '-';
+      const em = document.getElementById('f_email').value || '-';
+
+      document.getElementById('recapContent').innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2 text-sm">
+          <div class="text-xs font-black text-navy uppercase tracking-wider mb-2">Prestation</div>
+          <div class="flex justify-between"><span>Formule choisie</span><span class="bg-navy text-white px-2.5 py-0.5 rounded font-bold text-xs">${plan}</span></div>
+          <div class="flex justify-between"><span>Date du déménagement</span><strong>${date}</strong></div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2 text-sm">
+          <div class="text-xs font-black text-navy uppercase tracking-wider mb-2">Coordonnées</div>
+          <div class="flex justify-between"><span>Identité</span><strong>${civ === 'Choisir' ? '' : civ} ${fn} ${ln}</strong></div>
+          <div class="flex justify-between"><span>Téléphone</span><strong>${ph}</strong></div>
+          <div class="flex justify-between"><span>Email</span><strong>${em}</strong></div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2 text-sm">
+          <div class="text-xs font-black text-navy uppercase tracking-wider mb-2">🏠 Départ</div>
+          <div class="flex justify-between"><span>Ville / Zone</span><strong>${depLoc}</strong></div>
+          <div class="flex justify-between"><span>Type</span><strong>${depType}</strong></div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2 text-sm">
+          <div class="text-xs font-black text-red-dz uppercase tracking-wider mb-2">📍 Arrivée</div>
+          <div class="flex justify-between"><span>Ville / Zone</span><strong>${arrLoc}</strong></div>
+          <div class="flex justify-between"><span>Type</span><strong>${arrType}</strong></div>
+          <div class="flex justify-between"><span>Ascenseur</span>${arrAscBadge}</div>
+        </div>
+      `;
+    }
+
+    function sendDevis() {
+      document.getElementById('confirmBanner').classList.remove('hidden');
+      document.getElementById('confirmBanner').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  </script>
+</body>
+</html>
